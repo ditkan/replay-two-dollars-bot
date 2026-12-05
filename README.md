@@ -8,13 +8,9 @@ A three-lane paper trading bot for the [Two Dollars, One Replay](https://make.fu
 
 ## Strategy
 
-Every curve keeps a short rolling tape of its recorded trades. Three lanes read it:
+**Launch sniper.** In a coin's first 3 slots the bot buys 0.1 SOL when the launch looks clean: the creator bought at most 2.5 SOL, at most 3 distinct wallets have bought, the creator has not sold, and the curve already holds at least 0.3 SOL of real reserve. It takes profit at +15%, cuts at −20%, never holds past 30 slots, and leaves at once when the creator sells. A bundled launch (many wallets piling in at creation) is a dump in waiting and is never bought. The lane is deliberately small and diversified — about 350 coins a day — because no single launch is predictable; the edge, if any, is in the average launch.
 
-- **Surge (aged momentum)** — a mature curve (past `minAge` slots since creation) with accelerating buy pressure: net SOL flowing in, several distinct buyers, price rising and near its window high, newer-half inflow beating the older half. First buy is small; the position pyramids into strength only, up to `stakeSol`.
-- **Completion ride** — when a curve's real SOL reserve crosses `compRqSol` and is still climbing, it is close to completing (migration). The bot buys a bigger stake and rides it: no trailing stop while the reserve stays above the threshold, only a wide stop-loss.
-- **Dip (second wave)** — an aged curve that already ran, pulled back at least `dipDrop` from its longer-window high, with net flow turning positive again, gets a small buy with a tight stop and a quick trail.
-
-Exits: stop-loss against cost, trailing stop from the position's best close value, or a time limit. A curve that completes is closed by the replay at its final reserves. Tiny probe round trips keep the run above the minimum bar (20 coins with a round trip of at least 0.01 SOL each).
+**What was tried and dropped.** Aged-momentum, completion riding (buying a curve as its real reserve crosses 40 SOL), and second-wave dip buying were all measured on the dev window and all lost: momentum about −9.5 SOL, the completion rule −1.4 SOL once the replay's two-slot fill latency is accounted for (it scores +1.7 SOL with instant fills, so the edge is a latency artifact, not a real one), dips effectively never triggered. The completion lane is kept in `strategy.ts` for reference but staked at zero. Tiny probe round trips keep the run above the minimum bar (20 coins with a round trip of at least 0.01 SOL each).
 
 ## Run
 
